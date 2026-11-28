@@ -31,7 +31,8 @@
   }
   *{ box-sizing:border-box; }
 
-  html,body{ margin:0; min-height:100vh; }
+  html{ background:var(--paper); min-height:100%; }
+  html,body{ margin:0; min-height:100vh; min-height:100dvh; }
   body{
     position:relative;
     display:flex;
@@ -42,10 +43,15 @@
     color:var(--ink);
     font-family:'Special Elite','Courier New',monospace;
     -webkit-font-smoothing:antialiased;
-    background-color:var(--paper);
-    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='.13'/></svg>");
+    background:transparent;
   }
-  .intro body{ overflow:hidden; height:100vh; }
+  /* grão do papel: camada fixa (não repinta na rolagem) */
+  .grain{
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='.13'/></svg>");
+    transform:translateZ(0);
+  }
+  .intro body{ overflow:hidden; height:100vh; height:100dvh; }
 
   /* ================= INTRO ================= */
   #intro{
@@ -107,8 +113,15 @@
   #a-tr{ top:-26px; right:-36px; width:min(58vw,350px); --dp:12; }
   #a-bl{ bottom:-30px; left:-56px; width:min(82vw,470px); --dp:-16; }
   #a-br{ bottom:40px; right:-70px; width:min(66vw,390px); --dp:10; }
+  .art{ contain:paint; }
   .js body:not(.ready) .art{ opacity:0; }
   .ready .art{ animation:fadeIn 1.4s ease .1s both; }
+  /* touch: sem parallax e com camadas estáveis, evita buracos brancos na rolagem */
+  @media (hover:none){
+    .art svg{ transform:translateZ(0); transition:none; will-change:auto; }
+    .ready .art{ animation:none; opacity:1; }
+    .js body:not(.ready) .art{ opacity:1; }
+  }
 
   /* lanterna / paranóia */
   .torch{
@@ -428,6 +441,7 @@
   </svg>
 </div>
 
+<div class="grain" aria-hidden="true"></div>
 <div class="torch" aria-hidden="true"></div>
 
 <div class="side l" aria-hidden="true">Declassificado</div>

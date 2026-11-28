@@ -4,18 +4,30 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#e5181c">
+<meta name="description" content="Tanuvis — mais de uma paranóia acumulada. YouTube, Twitch, Plano Reto e contato.">
 <title>Tanuvis.com</title>
 <link rel="icon" href="SiteICON.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Permanent+Marker&family=Special+Elite&display=swap" rel="stylesheet">
+<script>
+  // decide se a intro roda (1x por sessão; ?intro força, ?nointro pula)
+  (function(){
+    var d=document.documentElement; d.classList.add('js');
+    var seen=false; try{ seen=!!sessionStorage.getItem('tnv-intro'); }catch(e){}
+    var reduce=window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var q=location.search;
+    if(/[?&]nointro/.test(q) || reduce) return;
+    if(!seen || /[?&]intro/.test(q)) d.classList.add('intro');
+  })();
+</script>
 <style>
   :root{
     --paper:#f4f2ee;
     --paper-2:#fbfaf8;
     --ink:#080808;
     --red:#e5181c;
-    --avatar:min(250px, 60vw);
+    --ease:cubic-bezier(.77,0,.18,1);
   }
   *{ box-sizing:border-box; }
 
@@ -25,7 +37,7 @@
     display:flex;
     justify-content:center;
     align-items:flex-start;
-    padding:44px 20px 70px;
+    padding:52px 20px 80px;
     overflow-x:hidden;
     color:var(--ink);
     font-family:'Special Elite','Courier New',monospace;
@@ -33,16 +45,78 @@
     background-color:var(--paper);
     background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='.13'/></svg>");
   }
+  .intro body{ overflow:hidden; height:100vh; }
 
-  /* ---------- arte de spray ---------- */
+  /* ================= INTRO ================= */
+  #intro{
+    display:none;
+    position:fixed; inset:0; z-index:100;
+    align-items:center; justify-content:center;
+    background:var(--ink);
+    border-bottom:12px solid var(--red);
+    cursor:pointer;
+    transition:transform .85s var(--ease);
+    color:#e9e6df;
+  }
+  .intro #intro{ display:flex; }
+  #intro.out{ transform:translateY(-101%); }
+  #intro::before{
+    content:''; position:absolute; inset:0; pointer-events:none;
+    background:repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px);
+  }
+  #intro::after{
+    content:''; position:absolute; inset:0; pointer-events:none;
+    background:radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,.65) 100%);
+  }
+  .term{ position:relative; width:min(86vw,420px); font-size:14px; letter-spacing:.5px; }
+  #intro.hit .term{ animation:shake .35s linear; }
+  .ln{ min-height:1.7em; line-height:1.7; white-space:nowrap; }
+  .ln .pr{ color:var(--red); margin-right:.6em; }
+  .ln:last-child::after{
+    content:''; display:inline-block; width:8px; height:14px; margin-left:3px;
+    background:#e9e6df; vertical-align:-2px; animation:blink .8s step-end infinite;
+  }
+  #intro.hit .ln:last-child::after{ display:none; }
+  .pbar{ height:10px; margin-top:18px; border:2px solid #e9e6df; }
+  .pbar i{ display:block; height:100%; width:0; background:var(--red); transition:width .35s ease; }
+  .stamp{
+    position:absolute; z-index:3;
+    font-family:'Anton',Impact,sans-serif; text-transform:uppercase;
+    font-size:clamp(34px,11vw,66px); letter-spacing:.06em; line-height:1;
+    color:var(--red); border:6px solid var(--red); padding:8px 20px;
+    opacity:0; transform:rotate(-8deg) scale(2.6);
+    filter:url(#rough);
+    background:rgba(8,8,8,.55);
+  }
+  #intro.hit .stamp{ animation:stampSlam .32s cubic-bezier(.2,.9,.3,1.2) forwards; }
+  .skip{
+    position:absolute; right:18px; bottom:18px; z-index:4;
+    font-size:11px; letter-spacing:1.5px; text-transform:uppercase; opacity:.55;
+  }
+
+  /* ================= SPRAY ART ================= */
   .art{ position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:0; }
-  .art svg{ position:absolute; height:auto; }
+  .art svg{
+    position:absolute; height:auto;
+    transform:translate(calc(var(--px,0) * var(--dp,10) * 1px), calc(var(--py,0) * var(--dp,10) * 1px));
+    transition:transform .5s ease-out;
+  }
   .art .rs{ fill:none; stroke:var(--red); stroke-linecap:round; stroke-linejoin:round; }
   .art .rf{ fill:var(--red); }
-  #a-tl{ top:-18px; left:-26px; width:min(34vw,190px); }
-  #a-tr{ top:-26px; right:-36px; width:min(58vw,350px); }
-  #a-bl{ bottom:-30px; left:-56px; width:min(82vw,470px); }
-  #a-br{ bottom:40px; right:-70px; width:min(66vw,390px); }
+  #a-tl{ top:-18px; left:-26px; width:min(34vw,190px); --dp:-8; }
+  #a-tr{ top:-26px; right:-36px; width:min(58vw,350px); --dp:12; }
+  #a-bl{ bottom:-30px; left:-56px; width:min(82vw,470px); --dp:-16; }
+  #a-br{ bottom:40px; right:-70px; width:min(66vw,390px); --dp:10; }
+  .js body:not(.ready) .art{ opacity:0; }
+  .ready .art{ animation:fadeIn 1.4s ease .1s both; }
+
+  /* lanterna / paranóia */
+  .torch{
+    position:fixed; inset:0; z-index:4; pointer-events:none;
+    mix-blend-mode:multiply;
+    background:radial-gradient(circle 300px at var(--mx,50%) var(--my,25%), rgba(255,255,255,0) 0, rgba(0,0,0,.13) 100%);
+  }
+  @media (hover:none){ .torch{ display:none; } }
 
   /* ---------- textos laterais ---------- */
   .side{
@@ -57,7 +131,11 @@
 
   .page{ position:relative; z-index:1; width:100%; max-width:480px; }
 
-  /* ---------- hero ---------- */
+  /* ---------- entrada genérica ---------- */
+  .js body:not(.ready) .fx{ opacity:0; translate:0 16px; }
+  .ready .fx{ animation:fxIn .6s ease both; animation-delay:var(--d,0s); }
+
+  /* ================= HERO ================= */
   .hero{ position:relative; }
   h1.title{
     position:absolute; width:1px; height:1px; margin:-1px; padding:0;
@@ -73,14 +151,18 @@
   .blocks i{ position:relative; display:block; aspect-ratio:1; background:var(--red); }
   .blocks i.s{ transform:scale(.62); }
   .blocks i.o{ background:transparent; border:4px solid var(--red); }
-  .blocks i.h{
-    background:repeating-linear-gradient(-45deg, var(--red) 0 6px, transparent 6px 13px);
-  }
+  .blocks i.h{ background:repeating-linear-gradient(-45deg, var(--red) 0 6px, transparent 6px 13px); }
   .blocks i.d::after{
     content:''; position:absolute; left:34%; top:100%;
     width:9px; height:46px; background:var(--red); border-radius:0 0 6px 6px;
+    transform-origin:top;
   }
   .blocks i.d.o::after{ top:calc(100% + 4px); }
+  .js body:not(.ready) .blocks i{ opacity:0; scale:0; }
+  .js body:not(.ready) .blocks i.d::after{ transform:scaleY(0); }
+  .ready .blocks i{ animation:pop .55s cubic-bezier(.2,.9,.3,1.35) both; animation-delay:calc(var(--i) * 55ms + 120ms); }
+  .ready .blocks i.d::after{ animation:drip .9s cubic-bezier(.5,0,.3,1) both; animation-delay:calc(var(--i) * 55ms + 700ms); }
+
   .tag{
     position:absolute; left:50%; top:46%;
     z-index:3; pointer-events:none;
@@ -88,19 +170,28 @@
     font-size:clamp(58px, 20vw, 90px);
     line-height:1; white-space:nowrap;
     transform:translate(-50%,-50%) rotate(-7deg);
-    animation:slam .45s cubic-bezier(.2,.9,.3,1.2) .15s both;
   }
+  .js body:not(.ready) .tag{ opacity:0; }
+  .ready .tag{ animation:slam .5s cubic-bezier(.2,.9,.3,1.2) .55s both; }
   .tag span{ display:block; filter:url(#rough); }
   .tag .w{ position:absolute; inset:0; color:#fff; transform:translate(7px,6px); filter:url(#rough) blur(2px); }
   .tag .k{ position:relative; color:var(--ink); }
-  @keyframes slam{
-    from{ opacity:0; transform:translate(-50%,-50%) rotate(-7deg) scale(1.5); }
-    to{ opacity:1; transform:translate(-50%,-50%) rotate(-7deg) scale(1); }
+  .ready .tag .k{ animation:glitch 7s linear 3.5s infinite; }
+
+  .hero-stamp{
+    position:absolute; right:-2px; top:-14px; z-index:4;
+    font-family:'Anton',Impact,sans-serif; font-size:13px; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--red); border:2.5px solid var(--red); padding:3px 9px;
+    transform:rotate(8deg); opacity:.9; mix-blend-mode:multiply;
+    filter:url(#rough);
+    pointer-events:none;
   }
+  .js body:not(.ready) .hero-stamp{ opacity:0; }
+  .ready .hero-stamp{ animation:miniStamp .3s cubic-bezier(.2,.9,.3,1.3) 1.5s both; }
 
   .meta{
     display:flex; justify-content:space-between; align-items:flex-end; gap:12px;
-    margin-top:10px;
+    margin-top:14px; min-height:34px;
   }
   .tagline{
     margin:0;
@@ -112,54 +203,103 @@
     background:var(--red); vertical-align:middle;
     animation:blink 1s step-end infinite;
   }
-  @keyframes blink{ 50%{ opacity:0; } }
   .domain{ font-size:11px; color:var(--red); font-weight:700; letter-spacing:.5px; }
 
   .eyebrow{
     display:flex; align-items:center; gap:12px;
-    margin:32px 0 16px;
+    margin:34px 0 22px;
     font-size:13px; letter-spacing:.5px;
   }
   .eyebrow::before,.eyebrow::after{ content:''; flex:1; height:2px; background:var(--ink); }
 
-  /* ---------- links ---------- */
-  .links{ display:flex; flex-direction:column; gap:16px; }
-  .btn{
+  /* ================= CARDS ================= */
+  .links{ display:flex; flex-direction:column; gap:26px; }
+  .card{
     position:relative;
     display:flex; align-items:center; gap:14px;
-    width:100%; padding:15px 18px;
+    width:100%; padding:12px 16px 12px 12px;
     background:var(--paper-2); color:var(--ink);
     border:2.5px solid var(--ink);
     text-decoration:none;
-    font-family:'Anton',Impact,sans-serif; font-size:20px; letter-spacing:.05em; text-transform:uppercase;
     box-shadow:0 0 0 var(--red);
-    transition:transform .15s ease, box-shadow .15s ease;
+    transition:transform .18s ease, box-shadow .18s ease;
   }
-  .btn:hover{ transform:translate(-3px,-3px); box-shadow:6px 6px 0 var(--red); }
-  .btn:active{ transform:translate(0,0); box-shadow:0 0 0 var(--red); }
-  .btn .icon{ width:22px; height:22px; flex-shrink:0; }
-  .btn .icon svg{ width:100%; height:100%; display:block; }
-  .btn .label{ flex:1; }
-  .btn .arrow{ font-family:'Special Elite',monospace; font-size:20px; }
+  .card:hover{ transform:translate(-4px,-4px); box-shadow:7px 7px 0 var(--red); }
+  .card:active{ transform:translate(0,0); box-shadow:0 0 0 var(--red); }
+  .card .tab{
+    position:absolute; left:12px; top:-12px;
+    background:var(--ink); color:var(--paper-2);
+    font-size:10px; letter-spacing:1.8px; text-transform:uppercase;
+    padding:2px 9px 1px;
+  }
+  .card .ico{
+    flex-shrink:0; width:48px; height:48px; display:grid; place-items:center;
+    background:var(--ink); color:var(--paper-2);
+    transition:transform .2s ease, background .2s ease;
+  }
+  .card .ico svg{ width:23px; height:23px; display:block; }
+  .card:hover .ico{ transform:rotate(-7deg) scale(1.08); background:var(--red); }
+  .card .txt{ flex:1; display:flex; flex-direction:column; gap:3px; min-width:0; }
+  .card .t{
+    align-self:flex-start;
+    font-family:'Anton',Impact,sans-serif; font-size:23px; letter-spacing:.05em; text-transform:uppercase; line-height:1.1;
+    background:linear-gradient(var(--red),var(--red)) 0 88% / 0 .3em no-repeat;
+    transition:background-size .3s ease;
+  }
+  .card:hover .t{ background-size:100% .3em; }
+  .card .s{ font-size:11.5px; letter-spacing:.4px; color:#555; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .card .go{ flex-shrink:0; width:22px; height:22px; transition:transform .2s ease; }
+  .card .go svg{ width:100%; height:100%; display:block; }
+  .card:hover .go{ transform:translate(3px,-3px); }
 
-  .btn.featured{ background:var(--red); color:#fff; }
-  .btn.featured:hover{ box-shadow:6px 6px 0 var(--ink); }
+  /* tarja de censura */
+  .card .redact{
+    position:absolute; inset:-2.5px; z-index:2; pointer-events:none;
+    background:var(--ink); transform:scaleX(0); transform-origin:right;
+  }
+  .js body:not(.ready) .card .redact{ transform:scaleX(1); }
+  .ready .card .redact{ animation:unredact .65s cubic-bezier(.7,0,.2,1) both; animation-delay:calc(1s + var(--i) * .14s); }
 
+  .card.featured{ background:var(--red); color:#fff; }
+  .card.featured .tab{ background:#fff; color:var(--red); }
+  .card.featured .ico{ background:#fff; color:var(--red); }
+  .card.featured:hover .ico{ background:var(--ink); color:#fff; }
+  .card.featured .s{ color:rgba(255,255,255,.88); }
+  .card.featured:hover{ box-shadow:7px 7px 0 var(--ink); }
+  .card.featured .t{ background-image:linear-gradient(var(--ink),var(--ink)); }
+
+  .card.dark{ background:var(--ink); color:var(--paper-2); }
+  .card.dark .tab{ background:var(--red); color:#fff; }
+  .card.dark .ico{ background:var(--red); color:#fff; }
+  .card.dark:hover .ico{ background:var(--paper-2); color:var(--ink); }
+  .card.dark .s{ color:#b9b6ae; }
+  .card.dark .redact{ background:var(--red); }
+
+  .sticker{
+    position:absolute; right:14px; top:-14px; z-index:3;
+    background:var(--red); color:#fff;
+    font-family:'Anton',Impact,sans-serif; font-size:12px; letter-spacing:.1em; text-transform:uppercase;
+    padding:3px 9px 2px; transform:rotate(5deg);
+    animation:wobble 2.6s ease-in-out infinite;
+  }
+
+  /* ================= SOCIAIS ================= */
   .socials{ display:flex; justify-content:center; gap:14px; }
   .social{
-    width:46px; height:46px;
+    width:48px; height:48px;
     display:flex; align-items:center; justify-content:center;
     background:var(--paper-2); color:var(--ink);
     border:2.5px solid var(--ink);
     transition:transform .15s ease, background .15s ease, color .15s ease;
   }
-  .social svg{ width:20px; height:20px; }
-  .social:hover{ transform:translateY(-3px) rotate(-3deg); background:var(--red); color:#fff; }
+  .social svg{ width:21px; height:21px; }
+  .social:hover{ transform:translateY(-4px) rotate(-4deg); background:var(--red); color:#fff; }
+  .social:nth-child(2):hover{ transform:translateY(-4px) rotate(3deg); }
 
-  /* ---------- rodapé ---------- */
+  /* ================= RODAPÉ ================= */
   footer{
     display:flex; justify-content:space-between; align-items:flex-end; gap:16px;
-    margin-top:48px;
+    margin-top:52px;
     font-size:11px; letter-spacing:.5px;
   }
   .qr{
@@ -174,11 +314,55 @@
   footer .more{ font-family:'Permanent Marker',cursive; font-size:20px; color:var(--red); transform:rotate(-4deg); }
 
   :focus-visible{ outline:3px solid var(--ink); outline-offset:3px; }
-  @media (max-width:400px){ .btn{ font-size:18px; padding:13px 14px; } }
+  .card.dark:focus-visible{ outline-color:var(--red); }
+  @media (max-width:400px){
+    .card .t{ font-size:20px; }
+    .card .ico{ width:44px; height:44px; }
+  }
+
+  /* ================= KEYFRAMES ================= */
+  @keyframes blink{ 50%{ opacity:0; } }
+  @keyframes fadeIn{ from{ opacity:0; } to{ opacity:1; } }
+  @keyframes fxIn{ from{ opacity:0; translate:0 16px; } to{ opacity:1; translate:0 0; } }
+  @keyframes pop{ from{ opacity:0; scale:0; } to{ opacity:1; scale:1; } }
+  @keyframes drip{ from{ transform:scaleY(0); } to{ transform:scaleY(1); } }
+  @keyframes slam{
+    from{ opacity:0; transform:translate(-50%,-50%) rotate(-7deg) scale(1.7); }
+    to{ opacity:1; transform:translate(-50%,-50%) rotate(-7deg) scale(1); }
+  }
+  @keyframes unredact{ from{ transform:scaleX(1); } to{ transform:scaleX(0); } }
+  @keyframes stampSlam{
+    from{ opacity:0; transform:rotate(-8deg) scale(2.6); }
+    to{ opacity:1; transform:rotate(-8deg) scale(1); }
+  }
+  @keyframes miniStamp{
+    from{ opacity:0; transform:rotate(8deg) scale(2.2); }
+    to{ opacity:.9; transform:rotate(8deg) scale(1); }
+  }
+  @keyframes shake{
+    0%,100%{ transform:translate(0,0); }
+    20%{ transform:translate(-6px,3px); }
+    40%{ transform:translate(5px,-4px); }
+    60%{ transform:translate(-4px,-2px); }
+    80%{ transform:translate(3px,4px); }
+  }
+  @keyframes glitch{
+    0%,92%,100%{ transform:none; text-shadow:none; }
+    93%{ transform:translate(4px,-1px) skewX(7deg); text-shadow:4px 0 var(--red); }
+    95%{ transform:translate(-5px,1px) skewX(-5deg); text-shadow:-4px 0 var(--red); }
+    97%{ transform:translate(2px,0); text-shadow:2px 0 var(--red); }
+  }
+  @keyframes wobble{ 0%,100%{ transform:rotate(5deg); } 50%{ transform:rotate(-2deg) scale(1.06); } }
+
   @media (prefers-reduced-motion:reduce){
-    .tag{ animation:none; }
-    .cursor{ animation:none; }
-    .btn,.social{ transition:none; }
+    *,*::before,*::after{ animation:none !important; transition:none !important; }
+    .js body:not(.ready) .fx,
+    .js body:not(.ready) .blocks i,
+    .js body:not(.ready) .tag,
+    .js body:not(.ready) .art,
+    .js body:not(.ready) .hero-stamp{ opacity:1; translate:none; scale:1; }
+    .js body:not(.ready) .blocks i.d::after{ transform:none; }
+    .js body:not(.ready) .card .redact{ transform:scaleX(0); }
   }
 </style>
 </head>
@@ -199,8 +383,17 @@
   </defs>
 </svg>
 
+<!-- INTRO: acesso ao arquivo -->
+<div id="intro" aria-hidden="true">
+  <div class="term">
+    <div id="lines"></div>
+    <div class="pbar"><i id="pbar"></i></div>
+  </div>
+  <div class="stamp">Declassificado</div>
+  <div class="skip">clique pra pular ▸</div>
+</div>
+
 <div class="art" aria-hidden="true">
-  <!-- topo esquerdo: mancha com escorrido -->
   <svg id="a-tl" viewBox="0 0 200 200">
     <g filter="url(#spray)">
       <circle class="rf" cx="60" cy="40" r="34"/>
@@ -209,7 +402,6 @@
     <g class="speck" data-cx="120" data-cy="90" data-s="70" data-n="16"></g>
   </svg>
 
-  <!-- topo direito: círculo riscado -->
   <svg id="a-tr" viewBox="0 0 300 340">
     <g filter="url(#spray)">
       <circle class="rs" cx="215" cy="45" r="60" stroke-width="26" stroke-dasharray="320 70"/>
@@ -218,7 +410,6 @@
     <g class="speck" data-cx="140" data-cy="150" data-s="95" data-n="26"></g>
   </svg>
 
-  <!-- embaixo esquerda: risco grosso -->
   <svg id="a-bl" viewBox="0 0 400 400">
     <g filter="url(#spray)">
       <path class="rs" stroke-width="82" d="M-10 390 C 40 290 95 195 155 90"/>
@@ -227,7 +418,6 @@
     <g class="speck" data-cx="170" data-cy="230" data-s="90" data-n="30"></g>
   </svg>
 
-  <!-- embaixo direita: rabisco -->
   <svg id="a-br" viewBox="0 0 400 400">
     <g filter="url(#spray)">
       <path class="rs" stroke-width="36" d="M330 40 C 230 10 160 80 250 120 S 370 190 300 250 S 170 300 120 340"/>
@@ -237,6 +427,8 @@
     <g class="speck" data-cx="200" data-cy="200" data-s="140" data-n="30"></g>
   </svg>
 </div>
+
+<div class="torch" aria-hidden="true"></div>
 
 <div class="side l" aria-hidden="true">Declassificado</div>
 <div class="side r" aria-hidden="true">Arquivo / tanuvis.com</div>
@@ -251,70 +443,80 @@
       <i class="d"></i><i class="h"></i><i class="s"></i><i></i>
     </div>
     <div class="tag" aria-hidden="true"><span class="w">Tanuvis</span><span class="k">Tanuvis</span></div>
+    <div class="hero-stamp" aria-hidden="true">Caso nº 2029</div>
   </header>
 
-  <div class="meta">
-    <p class="tagline">Mais de uma paranóia acumulada<span class="cursor"></span></p>
+  <div class="meta fx" style="--d:1.1s">
+    <p class="tagline"><span class="txt" id="tagline" data-text="Mais de uma paranóia acumulada">Mais de uma paranóia acumulada</span><span class="cursor"></span></p>
     <span class="domain">tanuvis.com</span>
   </div>
 
-  <div class="eyebrow">My Abell 2029</div>
+  <div class="eyebrow fx" style="--d:1.2s">My Abell 2029</div>
 
   <div class="links">
 
-    <a class="btn" href="https://www.youtube.com/@Tanuvis" target="_blank" rel="noopener">
-      <span class="icon">
+    <a class="card featured" href="https://www.youtube.com/@Tanuvis" target="_blank" rel="noopener">
+      <span class="tab">Arquivo 01</span>
+      <span class="ico">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"></path><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"></polygon></svg>
       </span>
-      <span class="label">Youtube</span>
-      <span class="arrow">→</span>
+      <span class="txt"><span class="t">YouTube</span><span class="s">canal principal · vídeos</span></span>
+      <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></span>
+      <span class="redact"></span>
     </a>
 
-    <a class="btn" href="https://www.twitch.tv/tanuvis" target="_blank" rel="noopener">
-      <span class="icon">
+    <a class="card" href="https://www.twitch.tv/tanuvis" target="_blank" rel="noopener">
+      <span class="tab">Arquivo 02</span>
+      <span class="ico">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2H3v16h5v4l4-4h5l4-4V2z"></path><line x1="11" y1="7" x2="11" y2="11"></line><line x1="16" y1="7" x2="16" y2="11"></line></svg>
       </span>
-      <span class="label">Twitch</span>
-      <span class="arrow">→</span>
+      <span class="txt"><span class="t">Twitch</span><span class="s">lives e transmissões</span></span>
+      <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></span>
+      <span class="redact"></span>
     </a>
 
-    <a class="btn" href="#" target="_blank" rel="noopener">
-      <span class="icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+    <a class="card dark" href="https://www.youtube.com/@PlanoReto" target="_blank" rel="noopener">
+      <span class="tab">Arquivo 03</span>
+      <span class="sticker">2º canal</span>
+      <span class="ico">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h16"></path><path d="m13 6 6 6-6 6"></path></svg>
       </span>
-      <span class="label">Em Breve</span>
-      <span class="arrow">→</span>
+      <span class="txt"><span class="t">Plano Reto</span><span class="s">meu outro canal no YouTube</span></span>
+      <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></span>
+      <span class="redact"></span>
     </a>
 
-    <a class="btn" href="mailto:contato@tanuvis.com" target="_blank" rel="noopener">
-      <span class="icon">
+    <a class="card" href="mailto:contato@tanuvis.com">
+      <span class="tab">Arquivo 04</span>
+      <span class="ico">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
       </span>
-      <span class="label">Entre em contato</span>
-      <span class="arrow">→</span>
+      <span class="txt"><span class="t">Entre em contato</span><span class="s">contato@tanuvis.com</span></span>
+      <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></span>
+      <span class="redact"></span>
     </a>
 
   </div>
 
-  <div class="eyebrow">redes sociais</div>
+  <div class="eyebrow fx" style="--d:1.9s">redes sociais</div>
 
   <div class="socials">
 
-    <a class="social" href="https://instagram.com/otanuvis/" target="_blank" rel="noopener" aria-label="Instagram">
+    <a class="social fx" style="--d:2s" href="https://instagram.com/otanuvis/" target="_blank" rel="noopener" aria-label="Instagram">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
     </a>
 
-    <a class="social" href="https://x.com/oTanuvis" target="_blank" rel="noopener" aria-label="Twitter / X">
+    <a class="social fx" style="--d:2.1s" href="https://x.com/oTanuvis" target="_blank" rel="noopener" aria-label="Twitter / X">
       <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.9 2H22l-7.6 8.7L23.3 22H16.9l-5-6.5L6.1 22H3l8.1-9.3L2.9 2h6.5l4.5 6z"></path></svg>
     </a>
 
-    <a class="social" href="https://tanuvis.itch.io/" target="_blank" rel="noopener" aria-label="Itch.io">
+    <a class="social fx" style="--d:2.2s" href="https://tanuvis.itch.io/" target="_blank" rel="noopener" aria-label="Itch.io">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8c1.5 2 4 2 5.5 0 1 2 3.5 2 4.5 0 1 2 3.5 2 4.5 0 1.5 2 4 2 5.5 0"></path><path d="M3 8l1-4h16l1 4"></path><path d="M4 8v11a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V8"></path><line x1="9" y1="13" x2="15" y2="13"></line></svg>
     </a>
 
   </div>
 
-  <footer>
+  <footer class="fx" style="--d:2.4s">
     <a class="qr" href="https://livepix.gg/tanuvis" target="_blank" rel="noopener" aria-label="Apoie o canal no Livepix">
       <svg viewBox="0 0 33 33" shape-rendering="crispEdges" aria-hidden="true"><path fill="#080808" d="M4 4h7v1h-7zM14 4h1v1h-1zM18 4h2v1h-2zM22 4h7v1h-7zM4 5h1v1h-1zM10 5h1v1h-1zM13 5h1v1h-1zM18 5h3v1h-3zM22 5h1v1h-1zM28 5h1v1h-1zM4 6h1v1h-1zM6 6h3v1h-3zM10 6h1v1h-1zM12 6h1v1h-1zM15 6h1v1h-1zM19 6h1v1h-1zM22 6h1v1h-1zM24 6h3v1h-3zM28 6h1v1h-1zM4 7h1v1h-1zM6 7h3v1h-3zM10 7h1v1h-1zM13 7h1v1h-1zM16 7h1v1h-1zM19 7h1v1h-1zM22 7h1v1h-1zM24 7h3v1h-3zM28 7h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h1v1h-1zM13 8h1v1h-1zM16 8h4v1h-4zM22 8h1v1h-1zM24 8h3v1h-3zM28 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM14 9h3v1h-3zM18 9h2v1h-2zM22 9h1v1h-1zM28 9h1v1h-1zM4 10h7v1h-7zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h7v1h-7zM12 11h1v1h-1zM15 11h1v1h-1zM17 11h2v1h-2zM20 11h1v1h-1zM4 12h3v1h-3zM8 12h5v1h-5zM16 12h2v1h-2zM19 12h4v1h-4zM26 12h1v1h-1zM5 13h1v1h-1zM7 13h3v1h-3zM11 13h1v1h-1zM13 13h1v1h-1zM15 13h4v1h-4zM21 13h2v1h-2zM28 13h1v1h-1zM4 14h2v1h-2zM9 14h4v1h-4zM14 14h3v1h-3zM20 14h1v1h-1zM24 14h1v1h-1zM26 14h3v1h-3zM4 15h1v1h-1zM6 15h3v1h-3zM13 15h2v1h-2zM16 15h2v1h-2zM19 15h1v1h-1zM24 15h1v1h-1zM27 15h1v1h-1zM9 16h2v1h-2zM12 16h1v1h-1zM14 16h4v1h-4zM19 16h1v1h-1zM21 16h2v1h-2zM25 16h1v1h-1zM27 16h2v1h-2zM5 17h3v1h-3zM9 17h1v1h-1zM11 17h1v1h-1zM14 17h2v1h-2zM17 17h1v1h-1zM20 17h1v1h-1zM22 17h1v1h-1zM25 17h1v1h-1zM28 17h1v1h-1zM4 18h1v1h-1zM6 18h3v1h-3zM10 18h1v1h-1zM13 18h1v1h-1zM18 18h1v1h-1zM21 18h3v1h-3zM26 18h3v1h-3zM5 19h1v1h-1zM7 19h1v1h-1zM12 19h3v1h-3zM17 19h3v1h-3zM21 19h2v1h-2zM24 19h1v1h-1zM27 19h1v1h-1zM4 20h2v1h-2zM7 20h1v1h-1zM10 20h5v1h-5zM17 20h1v1h-1zM19 20h7v1h-7zM12 21h2v1h-2zM16 21h1v1h-1zM19 21h2v1h-2zM24 21h2v1h-2zM27 21h2v1h-2zM4 22h7v1h-7zM12 22h1v1h-1zM17 22h1v1h-1zM19 22h2v1h-2zM22 22h1v1h-1zM24 22h2v1h-2zM27 22h2v1h-2zM4 23h1v1h-1zM10 23h1v1h-1zM12 23h4v1h-4zM17 23h1v1h-1zM20 23h1v1h-1zM24 23h2v1h-2zM27 23h2v1h-2zM4 24h1v1h-1zM6 24h3v1h-3zM10 24h1v1h-1zM12 24h1v1h-1zM15 24h3v1h-3zM20 24h6v1h-6zM4 25h1v1h-1zM6 25h3v1h-3zM10 25h1v1h-1zM14 25h1v1h-1zM16 25h4v1h-4zM23 25h4v1h-4zM4 26h1v1h-1zM6 26h3v1h-3zM10 26h1v1h-1zM12 26h3v1h-3zM16 26h1v1h-1zM20 26h1v1h-1zM24 26h1v1h-1zM28 26h1v1h-1zM4 27h1v1h-1zM10 27h1v1h-1zM12 27h1v1h-1zM14 27h1v1h-1zM16 27h3v1h-3zM20 27h1v1h-1zM24 27h2v1h-2zM27 27h1v1h-1zM4 28h7v1h-7zM12 28h3v1h-3zM17 28h1v1h-1zM19 28h5v1h-5zM27 28h2v1h-2z"/></svg>
     </a>
@@ -328,8 +530,14 @@
 
 <script>
 (function(){
-  var NS='http://www.w3.org/2000/svg';
+  var root=document.documentElement, NS='http://www.w3.org/2000/svg';
+  var reduce=window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function $(s){ return document.querySelector(s); }
   function rng(seed){ return function(){ seed=(seed*16807)%2147483647; return (seed-1)/2147483646; }; }
+
+  // índices p/ animações escalonadas
+  document.querySelectorAll('.blocks i').forEach(function(el,i){ el.style.setProperty('--i',i); });
+  document.querySelectorAll('.card').forEach(function(el,i){ el.style.setProperty('--i',i); });
 
   // respingos de tinta ao redor das manchas
   document.querySelectorAll('g.speck').forEach(function(g,i){
@@ -344,6 +552,89 @@
       g.appendChild(c);
     }
   });
+
+  // lanterna + parallax da arte
+  var raf=0, mx=0, my=0;
+  window.addEventListener('pointermove',function(e){
+    if(e.pointerType==='touch') return;
+    mx=e.clientX; my=e.clientY;
+    if(raf) return;
+    raf=requestAnimationFrame(function(){
+      raf=0;
+      root.style.setProperty('--mx',mx+'px');
+      root.style.setProperty('--my',my+'px');
+      root.style.setProperty('--px',((mx/innerWidth)-.5).toFixed(3));
+      root.style.setProperty('--py',((my/innerHeight)-.5).toFixed(3));
+    });
+  },{passive:true});
+
+  // slogan digitado
+  function typeTagline(){
+    var el=$('#tagline'); if(!el) return;
+    var t=el.dataset.text;
+    if(reduce){ el.textContent=t; return; }
+    el.textContent=''; var i=0;
+    setTimeout(function tick(){
+      el.textContent=t.slice(0,++i);
+      if(i<t.length) setTimeout(tick,34);
+    },1200);
+  }
+
+  var started=false;
+  function ready(){
+    if(started) return; started=true;
+    document.body.classList.add('ready');
+    typeTagline();
+    try{ sessionStorage.setItem('tnv-intro','1'); }catch(e){}
+  }
+
+  // ---------- intro ----------
+  if(!root.classList.contains('intro')){ ready(); return; }
+
+  var intro=$('#intro'), box=$('#lines'), bar=$('#pbar'), done=false;
+  var lines=[
+    'ACESSANDO ARQUIVO...',
+    'CASO: TANUVIS / ABELL 2029',
+    'NÍVEL DE ACESSO: █████████',
+    'PARANÓIA ACUMULADA: +1'
+  ];
+  function sleep(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }
+
+  function finish(){
+    if(done) return; done=true;
+    bar.style.width='100%';
+    intro.classList.add('out');
+    setTimeout(ready,300);
+    setTimeout(function(){ root.classList.remove('intro'); },1000);
+  }
+  intro.addEventListener('click',finish);
+  window.addEventListener('keydown',function(e){
+    if(e.key==='Escape'||e.key==='Enter'||e.key===' ') finish();
+  });
+
+  (async function(){
+    await sleep(350);
+    for(var i=0;i<lines.length;i++){
+      if(done) return;
+      var ln=document.createElement('div'); ln.className='ln';
+      var pr=document.createElement('span'); pr.className='pr'; pr.textContent='>';
+      var tx=document.createTextNode('');
+      ln.appendChild(pr); ln.appendChild(tx); box.appendChild(ln);
+      var prev=box.children.length>1 ? box.children[box.children.length-2] : null;
+      for(var c=0;c<lines[i].length;c++){
+        if(done) return;
+        tx.nodeValue+=lines[i][c];
+        await sleep(15);
+      }
+      bar.style.width=((i+1)/lines.length*100)+'%';
+      await sleep(130);
+    }
+    if(done) return;
+    await sleep(150);
+    intro.classList.add('hit');
+    await sleep(950);
+    finish();
+  })();
 })();
 </script>
 

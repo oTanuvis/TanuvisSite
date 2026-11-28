@@ -4,7 +4,38 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#e5181c">
-<meta name="description" content="Tanuvis — mais de uma paranóia acumulada. YouTube, Twitch, Plano Reto e contato.">
+<meta name="description" content="Tanuvis é um YouTuber maluco da cabeça que ama criar coisas estranhas, apaixonado por café e videogame. Vídeos no YouTube, lives na Twitch, canal Plano Reto e contato.">
+<link rel="canonical" href="https://tanuvis.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tanuvis">
+<meta property="og:title" content="Tanuvis — mais de uma paranóia acumulada">
+<meta property="og:description" content="YouTuber maluco da cabeça que ama criar coisas estranhas. Apaixonado por café e videogame.">
+<meta property="og:url" content="https://tanuvis.com/">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Tanuvis — mais de uma paranóia acumulada">
+<meta name="twitter:description" content="YouTuber maluco da cabeça que ama criar coisas estranhas. Apaixonado por café e videogame.">
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"Person",
+  "name":"Tanuvis",
+  "alternateName":"O Tanuvis",
+  "url":"https://tanuvis.com/",
+  "jobTitle":"YouTuber e criador de conteúdo",
+  "description":"YouTuber maluco da cabeça que ama criar coisas estranhas, apaixonado por café e videogame.",
+  "knowsAbout":["videogames","café","criação de conteúdo","jogos independentes"],
+  "email":"mailto:contato@tanuvis.com",
+  "sameAs":[
+    "https://www.youtube.com/@Tanuvis",
+    "https://www.youtube.com/@PlanoReto",
+    "https://www.twitch.tv/tanuvis",
+    "https://instagram.com/otanuvis/",
+    "https://x.com/oTanuvis",
+    "https://tanuvis.itch.io/"
+  ]
+}
+</script>
 <title>Tanuvis.com</title>
 <link rel="icon" href="SiteICON.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -338,7 +369,101 @@
     .card .ico{ width:44px; height:44px; }
   }
 
+  /* ================= BOTÃO "?" + PERFIL ================= */
+  .ask{
+    position:absolute; left:-6px; top:-16px; z-index:5;
+    width:44px; height:44px; padding:0;
+    display:grid; place-items:center;
+    background:var(--red); color:#fff;
+    border:2.5px solid var(--ink);
+    font-family:'Permanent Marker',cursive; font-size:28px; line-height:1;
+    cursor:pointer;
+    transform:rotate(-7deg);
+    box-shadow:3px 3px 0 var(--ink);
+    transition:transform .15s ease, box-shadow .15s ease, background .15s ease;
+  }
+  .ask::after{
+    content:''; position:absolute; inset:-7px; border:2px solid var(--red);
+    opacity:0; animation:ping 2.8s ease-out 3.5s infinite; pointer-events:none;
+  }
+  .ask:hover{ transform:rotate(4deg) scale(1.1); box-shadow:5px 5px 0 var(--ink); background:var(--ink); }
+  .ask:active{ transform:rotate(0) scale(.95); box-shadow:0 0 0 var(--ink); }
+
+  html.modal-open{ overflow:hidden; }
+  .modal{
+    position:fixed; inset:0; z-index:50;
+    display:grid; place-items:center; padding:20px;
+    background:rgba(8,8,8,.42);
+    -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+    visibility:hidden; opacity:0;
+    transition:opacity .25s ease, visibility 0s linear .25s;
+  }
+  .modal.open{ visibility:visible; opacity:1; transition:opacity .25s ease, visibility 0s; }
+  .sheet{
+    position:relative; width:min(100%,440px); max-height:88vh; max-height:88dvh; overflow:auto;
+    background:var(--paper-2); color:var(--ink);
+    border:2.5px solid var(--ink);
+    padding:30px 24px 24px;
+    box-shadow:9px 9px 0 var(--red);
+    transform:rotate(-1deg) translateY(26px) scale(.95);
+    transition:transform .35s cubic-bezier(.2,.9,.3,1.2);
+  }
+  .modal.open .sheet{ transform:rotate(-1deg) translateY(0) scale(1); }
+  .sheet .tab{
+    position:absolute; left:16px; top:-13px;
+    background:var(--ink); color:var(--paper-2);
+    font-size:10px; letter-spacing:1.8px; text-transform:uppercase; padding:3px 10px 2px;
+  }
+  .sheet .x{
+    position:absolute; right:10px; top:10px; width:34px; height:34px; padding:0;
+    display:grid; place-items:center; cursor:pointer;
+    background:transparent; color:var(--ink); border:2.5px solid var(--ink);
+    transition:background .15s ease, color .15s ease, transform .15s ease;
+  }
+  .sheet .x:hover{ background:var(--red); color:#fff; transform:rotate(90deg); }
+  .sheet .x svg{ width:16px; height:16px; display:block; }
+  .sheet h2{
+    margin:0 40px 14px 0;
+    font-family:'Anton',Impact,sans-serif; font-size:32px; letter-spacing:.04em; text-transform:uppercase; line-height:1.05;
+  }
+  .sheet p{ margin:0 0 12px; font-size:15px; line-height:1.55; }
+  .sheet mark{ background:linear-gradient(transparent 55%, rgba(229,24,28,.55) 55%); color:inherit; padding:0 2px; }
+  .sheet .rd{ position:relative; }
+  .sheet .rd::after{
+    content:''; position:absolute; inset:-1px; background:var(--ink);
+    transform:scaleX(0); transform-origin:right; pointer-events:none;
+  }
+  .modal.open .sheet .rd::after{ animation:unredact .7s cubic-bezier(.7,0,.2,1) .3s both; }
+  .modal.open .sheet .rd.b::after{ animation-delay:.5s; }
+  .chips{ display:flex; flex-wrap:wrap; gap:8px; margin:16px 0 20px; }
+  .chips span{
+    border:2px solid var(--ink); padding:3px 10px 2px;
+    font-size:11px; letter-spacing:1.2px; text-transform:uppercase;
+  }
+  .chips span:nth-child(odd){ background:var(--ink); color:var(--paper-2); }
+  .sheet .go-row{ display:flex; flex-wrap:wrap; gap:10px; }
+  .sheet .mini{
+    display:inline-block; text-decoration:none;
+    font-family:'Anton',Impact,sans-serif; font-size:15px; letter-spacing:.06em; text-transform:uppercase;
+    padding:8px 14px 7px; border:2.5px solid var(--ink);
+    background:var(--red); color:#fff;
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .sheet .mini.alt{ background:var(--paper-2); color:var(--ink); }
+  .sheet .mini:hover{ transform:translate(-2px,-2px); box-shadow:4px 4px 0 var(--ink); }
+  .sheet .stamp-s{
+    position:absolute; right:14px; bottom:12px;
+    font-family:'Anton',Impact,sans-serif; font-size:12px; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--red); border:2px solid var(--red); padding:2px 7px; transform:rotate(-8deg); opacity:.8;
+    pointer-events:none;
+  }
+  @media (max-width:420px){ .sheet h2{ font-size:28px; } .sheet .stamp-s{ display:none; } }
+
   /* ================= KEYFRAMES ================= */
+  @keyframes ping{
+    0%{ opacity:.7; transform:scale(.85); }
+    70%,100%{ opacity:0; transform:scale(1.35); }
+  }
   @keyframes blink{ 50%{ opacity:0; } }
   @keyframes fadeIn{ from{ opacity:0; } to{ opacity:1; } }
   @keyframes fxIn{ from{ opacity:0; translate:0 16px; } to{ opacity:1; translate:0 0; } }
@@ -455,7 +580,7 @@
 <main class="page">
 
   <header class="hero">
-    <h1 class="title">Tanuvis</h1>
+    <h1 class="title">Tanuvis — YouTuber maluco que cria coisas estranhas</h1>
     <div class="blocks" aria-hidden="true">
       <i></i><i class="s"></i><i class="d"></i><i class="o"></i>
       <i class="o"></i><i></i><i></i><i class="d"></i>
@@ -463,6 +588,7 @@
     </div>
     <div class="tag" aria-hidden="true"><span class="w">Tanuvis</span><span class="k">Tanuvis</span></div>
     <div class="hero-stamp" aria-hidden="true">Caso nº 2029</div>
+    <button class="ask fx" style="--d:1.6s" id="ask" type="button" aria-haspopup="dialog" aria-controls="about" aria-label="Quem é o Tanuvis?" title="Quem é o Tanuvis?">?</button>
   </header>
 
   <div class="meta fx" style="--d:1.1s">
@@ -547,6 +673,27 @@
 
 </main>
 
+<!-- PERFIL (pop-up). O texto fica no HTML pra buscadores lerem. -->
+<div class="modal" id="about" role="dialog" aria-modal="true" aria-labelledby="about-title" aria-hidden="true">
+  <div class="sheet">
+    <span class="tab">Arquivo 00 · Perfil</span>
+    <button class="x" id="about-x" type="button" aria-label="Fechar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>
+    </button>
+    <h2 id="about-title">Quem é o Tanuvis?</h2>
+    <p class="rd">Um <mark>YouTuber maluco da cabeça</mark> que ama criar coisas estranhas.</p>
+    <p class="rd b">Apaixonado por <mark>café</mark> e <mark>videogame</mark>. Entre uma xícara e outra, transforma paranóia em vídeos, lives e projetos esquisitos.</p>
+    <div class="chips" aria-hidden="true">
+      <span>Café</span><span>Videogame</span><span>Coisas estranhas</span><span>Paranóia</span>
+    </div>
+    <div class="go-row">
+      <a class="mini" href="https://www.youtube.com/@Tanuvis" target="_blank" rel="noopener">Ver o canal</a>
+      <a class="mini alt" href="https://www.youtube.com/@PlanoReto" target="_blank" rel="noopener">Plano Reto</a>
+    </div>
+    <span class="stamp-s" aria-hidden="true">Declassificado</span>
+  </div>
+</div>
+
 <script>
 (function(){
   var root=document.documentElement, NS='http://www.w3.org/2000/svg';
@@ -609,6 +756,36 @@
     setTimeout(function(){ document.body.classList.add('settled'); },3200);
     try{ sessionStorage.setItem('tnv-intro','1'); }catch(e){}
   }
+
+  // ---------- perfil (pop-up) ----------
+  (function(){
+    var modal=$('#about'), btn=$('#ask'), x=$('#about-x'), last=null;
+    if(!modal||!btn) return;
+    function open(){
+      last=document.activeElement;
+      modal.classList.add('open'); modal.setAttribute('aria-hidden','false');
+      root.classList.add('modal-open');
+      setTimeout(function(){ x.focus(); },50);
+    }
+    function close(){
+      modal.classList.remove('open'); modal.setAttribute('aria-hidden','true');
+      root.classList.remove('modal-open');
+      if(last && last.focus) last.focus();
+    }
+    btn.addEventListener('click',open);
+    x.addEventListener('click',close);
+    modal.addEventListener('click',function(e){ if(e.target===modal) close(); });
+    document.addEventListener('keydown',function(e){
+      if(!modal.classList.contains('open')) return;
+      if(e.key==='Escape'){ close(); return; }
+      if(e.key==='Tab'){
+        var f=modal.querySelectorAll('a[href],button'); if(!f.length) return;
+        var a=f[0], b=f[f.length-1];
+        if(e.shiftKey && document.activeElement===a){ e.preventDefault(); b.focus(); }
+        else if(!e.shiftKey && document.activeElement===b){ e.preventDefault(); a.focus(); }
+      }
+    });
+  })();
 
   // ---------- intro ----------
   if(!root.classList.contains('intro')){ ready(); return; }
